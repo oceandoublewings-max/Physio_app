@@ -175,7 +175,8 @@ end
 
 def answered
   return head :unauthorized unless current_user && !current_user.guest?
-  return head :unprocessable_entity unless Question.exists?(id: params[:question_id])
+  question = Question.find_by(id: params[:question_id])
+  return head :unprocessable_entity unless question
 
   new_stamp = nil
   daily_record = nil
@@ -214,17 +215,31 @@ def answered
     today = DailyStudyRecord.today
     daily_awarded = !current_user.daily_study_records.exists?(studied_on: today)
     daily_record = DailyStudyRecord.award_for!(current_user, date: today)
+    daily_record&.record_answer!(question, params[:selected], params[:study_ms])
     daily_awarded &&= daily_record.present?
   end
   session[:daily_reward_record_id] = daily_record.id if daily_awarded
 
   render json: {
     status: "ok",
+    study_record_id: daily_record&.id,
     daily_stamp_awarded: daily_awarded,
     answered_questions_count: current_user.answered_questions_count,
     new_stamp: new_stamp
   }
 end
+
+  def review_time
+    return head :unauthorized if current_user.guest?
+
+    current_user.with_lock do
+      record = current_user.daily_study_records.where(studied_on: (DailyStudyRecord.today - 1)..DailyStudyRecord.today)
+                           .find_by!(id: params[:record_id])
+      record.add_time(params[:study_ms])
+      record.save!
+    end
+    head :no_content
+  end
 
   private
 

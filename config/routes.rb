@@ -44,6 +44,8 @@ Rails.application.routes.draw do
   get "/materials", to: "questions#materials"
   get "/stamps", to: "home#stamps"
   get "/daily_records", to: "home#daily_records", as: :daily_records
+  get "/study_snapshot", to: "home#study_snapshot"
+  post "/questions/review_time", to: "questions#review_time"
 
   get "/contact", to: "home#contact", as: :contact
   post "/contact", to: "home#submit_contact", as: :submit_contact

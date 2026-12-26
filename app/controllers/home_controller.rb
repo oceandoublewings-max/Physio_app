@@ -21,6 +21,7 @@ class HomeController < ApplicationController
 
     :stamps,
     :daily_records,
+    :study_snapshot,
     :event_stamps,
 
     :contact,
@@ -132,6 +133,11 @@ class HomeController < ApplicationController
     SAMPLE_PAGE_COUNTS.key?(kind) ? kind : nil
   end
 
+  def study_snapshot
+    response.headers["Cache-Control"] = "private, no-store"
+    render json: StudySummary.snapshot(current_user)
+  end
+
   def daily_records
     response.headers["Cache-Control"] = "no-store"
     @today = DailyStudyRecord.today
@@ -140,8 +146,10 @@ class HomeController < ApplicationController
     return head :bad_request unless @month.year.between?(2000, 2100)
     @records = current_user.daily_study_records.includes(:stamp)
                            .where(studied_on: @month.all_month).index_by(&:studied_on)
-    @today_record = current_user.daily_study_records.includes(:stamp).find_by(studied_on: @today)
-    @total_days = current_user.daily_study_records.count
+    dates = current_user.daily_study_records.pluck(:studied_on).to_set
+    @total_days = dates.size
+    @summary = StudySummary.new(@records.values)
+    @streak = StudySummary.streak(dates, @today)
   rescue Date::Error
     head :bad_request
   end

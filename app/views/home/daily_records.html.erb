@@ -1,43 +1,48 @@
 <style>
-.daily-page { max-width:520px;margin:0 auto;padding:0 0 max(20px, env(safe-area-inset-bottom));color:#174f8a;font-family:system-ui,sans-serif; }
+.daily-page { max-width:520px;margin:0 auto;display:grid;grid-template-rows:auto 1fr auto auto;gap:8px;
+  height:calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 16px);
+  max-height:1020px;color:#174f8a;font-family:system-ui,sans-serif; }
 .daily-page * { box-sizing:border-box; }
 .daily-page a { color:#174f8a; }
 .daily-heading { display:flex;align-items:center;gap:16px; }
 .daily-heading a { min-height:44px;display:flex;align-items:center;text-decoration:none; }
 .daily-heading h1 { font-size:23px;margin:0; }
-.daily-subtitle { text-align:center;font-weight:700;margin:16px 0; }
-.daily-calendar { background:white;border-radius:20px;padding:9px;box-shadow:0 6px 20px #174f8a14; }
-.daily-month { display:flex;align-items:center;justify-content:space-between;margin-bottom:10px; }
+html body.app-viewport:has(.daily-page) {
+  padding-block:calc(env(safe-area-inset-top, 0px) + 8px) calc(env(safe-area-inset-bottom, 0px) + 8px);
+}
+.daily-heading button{margin-left:auto;min-height:44px;border:0;background:none;color:#1765ac;font-size:14px;cursor:pointer}
+.daily-calendar { display:grid;grid-template-rows:auto 1fr;background:white;border-radius:20px;padding:0 8px 8px;box-shadow:0 6px 20px #174f8a14; }
+.daily-month { display:flex;align-items:center;justify-content:space-between;margin:0; }
 .daily-month h2 { font-size:20px;margin:0; }
 .daily-month a { min-width:44px;min-height:44px;display:grid;place-items:center;font-size:23px;text-decoration:none; }
-.daily-grid { display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px; }
-.daily-weekday { text-align:center;font-size:13px;padding:6px 0;background:#f3f7fb;border-radius:5px; }
+.daily-grid { display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:auto;grid-auto-rows:minmax(52px,1fr);gap:3px; }
+.daily-weekday { text-align:center;font-size:13px;line-height:22px;background:#f3f7fb;border-radius:5px; }
 .daily-weekday:first-child { color:#da5378; }.daily-weekday:nth-child(7) { color:#347dd9; }
-.daily-cell { min-height:clamp(69px,20vw,90px);border:1px solid #e4edf5;border-radius:7px;padding:3px;min-width:0; }
-.daily-cell.is-today { border:2px solid #4da3ff;background:#f0f7ff; }
+.daily-cell { min-height:0;border:1px solid #e4edf5;border-radius:7px;padding:3px;min-width:0; }
+.daily-cell.is-today { border-color:#4da3ff;box-shadow:inset 0 0 0 1px #4da3ff;background:#f0f7ff; }
 .daily-cell.is-outside { background:#fafbfd;opacity:.4; }
-.daily-date { display:block;font-size:12px;line-height:16px; }
+.daily-date { display:block;font-size:12px;line-height:14px; }
 body.app-viewport{background:#f4f8fe}
-.daily-heading{margin-bottom:14px}
+
 .daily-cell{font:inherit;text-align:left;background:#fff;color:inherit;display:flex;flex-direction:column;align-items:center;padding:2px 0}
 .daily-date{align-self:flex-start;padding-left:4px}
-button.daily-cell{cursor:pointer}
-.daily-cell img{width:100%;height:clamp(28px,10vw,48px);object-fit:contain}
-.daily-cell b{font-size:clamp(9px,2.8vw,13px);white-space:nowrap;letter-spacing:-.04em}
-.daily-summary{margin:14px 0;background:white;border-radius:20px;padding:14px;box-shadow:0 6px 20px #174f8a14}
+button.daily-cell{appearance:none;cursor:pointer;margin:0}
+.daily-cell img{width:100%;flex:1 1 0;height:0;min-height:0;object-fit:contain}
+.daily-cell b{font-size:clamp(9px,2.8vw,13px);line-height:13px;white-space:nowrap;letter-spacing:-.04em}
+.daily-summary{margin:0;background:white;border-radius:20px;padding:10px 12px;line-height:1.25;box-shadow:0 6px 20px #174f8a14}
 .daily-summary header,.daily-time{display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:700}
 .daily-summary h2,.daily-sheet h2{font-size:clamp(16px,4.7vw,21px);margin:0}
-.daily-time{background:#ecf7ff;border-radius:12px;padding:12px 8px;margin:10px 0}
+.daily-time{background:#ecf7ff;border-radius:12px;padding:6px 8px;margin:6px 0 2px}
 .daily-time strong{font-size:clamp(18px,5.6vw,26px)}
 .daily-stats{display:grid;grid-template-columns:1fr 1fr;text-align:center;margin:0}
-.daily-stats div{padding:8px 0}
+.daily-stats div{padding:5px 0}
 .daily-summary .daily-stats div:nth-child(even){border-left:1px solid #e2ecf7}
 .daily-summary .daily-stats div:nth-child(n+3){border-top:1px solid #e2ecf7}
 .daily-stats dt{font-size:clamp(11px,3.3vw,14px);font-weight:600}
-.daily-stats dd{font-size:clamp(21px,6vw,29px);font-weight:750;margin:4px 0 0}
+.daily-stats dd{font-size:clamp(21px,6vw,29px);font-weight:750;margin:1px 0 0}
 .daily-help{text-align:center;color:#546981;font-size:12px;margin:8px 0;line-height:1.6}
 .daily-collection{display:flex;gap:9px}
-.daily-collection a{flex:1;display:grid;place-items:center;background:#1777ce;color:white;min-height:50px;border-radius:14px;text-decoration:none;font-size:clamp(12px,3.5vw,15px);font-weight:bold}
+.daily-collection a{flex:1;display:grid;place-items:center;background:#1777ce;color:white;min-height:44px;border-radius:14px;text-decoration:none;font-size:clamp(12px,3.5vw,15px);font-weight:bold}
 .daily-sheet{position:fixed;inset:auto 0 0;margin:0 auto;width:min(100%,540px);max-width:100%;border:0;border-radius:24px 24px 0 0;color:#12457d;text-align:center;padding:34px 10px calc(16px + env(safe-area-inset-bottom));max-height:90dvh;overflow:auto}
 .daily-sheet::backdrop{background:#0b234c88}
 .daily-sheet form{position:absolute;right:4px;top:0}
@@ -47,9 +52,37 @@ button.daily-cell{cursor:pointer}
 .daily-sheet .daily-stats div+div{border-left:1px solid #dbe8f4}
 .daily-sheet dd{font-size:clamp(15px,4.7vw,23px)}
 .daily-award{display:inline-block;background:#e1f3ff;padding:6px 20px;border-radius:20px;margin:0 0 18px;font-weight:700}
+.daily-summary .daily-help{margin:3px 0 0;line-height:1.25}
+@media(max-height:815px){
+  .daily-page{gap:4px}
+  .daily-summary{padding:6px 9px}
+  .daily-summary .daily-stats div{padding:2px 0}
+  .daily-summary dd{font-size:19px}
+  .daily-time{padding:3px 6px;margin:3px 0}
+  .daily-time strong{font-size:18px}
+  .daily-grid{gap:2px;grid-auto-rows:minmax(48px,1fr)}
+  .daily-cell{padding:0}
+}
+@media(max-height:690px){
+  .daily-summary .daily-stats div{display:flex;justify-content:space-around;align-items:center}
+  .daily-summary dd{font-size:15px}
+  .daily-summary dt{font-size:11px}
+  .daily-heading h1{font-size:19px}
+  .daily-grid{grid-auto-rows:minmax(44px,1fr)}
+}
+@media(max-height:620px){
+  .daily-heading a,.daily-heading button,.daily-month a{min-height:36px}
+  .daily-page{gap:3px}
+  .daily-calendar{padding-bottom:4px}
+  .daily-summary .daily-help{display:none}
+  .daily-summary{padding-block:4px}
+  .daily-collection a{min-height:38px}
+  .daily-summary dt{font-size:10px}
+  .daily-time{margin:1px 0}
+}
 </style>
 <main class="daily-page">
-  <header class="daily-heading"><%= link_to "‹ TOP", home_path %><h1>毎日の記録</h1></header>
+  <header class="daily-heading"><%= link_to "‹ TOP", home_path %><h1>毎日の記録</h1><button type="button" aria-haspopup="dialog" aria-controls="study-help">見方</button></header>
   <section class="daily-calendar" aria-label="学習カレンダー">
     <nav class="daily-month" aria-label="表示月">
       <%= link_to "‹", daily_records_path(month: @month.prev_month.strftime("%Y-%m")), aria: { label: "前の月" } %>
@@ -70,7 +103,7 @@ button.daily-cell{cursor:pointer}
             data-title="<%= day.strftime('%-m月%-d日') %>（<%= weekdays[day.wday] %>）の学習記録"
             data-time="<%= stats.duration %>" data-count="<%= stats.answered.positive? ? "#{stats.answered}問" : '—' %>"
             data-rate="<%= stats.accuracy ? "#{stats.accuracy}%" : '—' %>">
-            <time class="daily-date" datetime="<%= day.iso8601 %>"><%= day.day %>日</time>
+            <time class="daily-date" datetime="<%= day.iso8601 %>"><%= day.day %></time>
             <%= image_tag record.stamp.display_image, alt: record.stamp.name %>
             <b><%= stats.duration(compact: true) %></b>
           </button>
@@ -85,15 +118,20 @@ button.daily-cell{cursor:pointer}
     <div class="daily-time"><span>◷ 合計学習時間</span><strong><%= @summary.duration %></strong></div>
     <dl class="daily-stats">
       <div><dt>📅 学習日数</dt><dd><%= @summary.days %>日</dd></div>
-      <div><dt>🔥 現在の連続学習日数</dt><dd><%= @streak %>日</dd></div>
+      <div><dt>🔥 連続学習日数</dt><dd><%= @streak %>日</dd></div>
       <div><dt>✏️ 解いた問題数</dt><dd><%= @summary.days.positive? && @summary.answered.zero? ? '—' : "#{@summary.answered}問" %></dd></div>
       <div><dt>🎯 正答率</dt><dd><%= @summary.accuracy ? "#{@summary.accuracy}%" : '—' %></dd></div>
     </dl>
     <p class="daily-help">※ 正答率は○×・5択問題のみで集計</p>
-    <% if @records.values.any? { |r| r.study_ms.nil? } %><p class="daily-help">「—」は未計測または集計対象なし。時間・問題数・正答率は計測開始後の記録です。</p><% end %>
   </section>
   <div class="daily-collection"><%= link_to "通常スタンプ図鑑 ›", stamps_path %><%= link_to "イベント図鑑 ›", event_stamps_path %></div>
-  <p class="daily-help">1日1問でスタンプGET！ タップでその日の記録を表示<br>日本時間の午前0時に日付が変わります</p>
+  <dialog class="daily-sheet" id="study-help" aria-labelledby="help-title">
+    <form method="dialog"><button aria-label="閉じる">×</button></form>
+    <h2 id="help-title">記録の見方</h2>
+    <p class="daily-help">1日1問でスタンプGET！<br>スタンプをタップすると、その日の記録が見られます。</p>
+    <p class="daily-help">「—」は未計測または集計対象なし。<br>時間・問題数・正答率は計測開始後の記録です。<br>正答率は○×・5択問題のみで集計します。</p>
+    <p class="daily-help">日付は日本時間の午前0時に変わります。<br>累計と連続学習日数は、どの月でも現在の値を表示します。</p>
+  </dialog>
   <dialog class="daily-sheet" aria-labelledby="study-title">
     <form method="dialog"><button aria-label="閉じる">×</button></form>
     <h2 id="study-title"></h2>
@@ -109,7 +147,10 @@ button.daily-cell{cursor:pointer}
 </main>
 <script>
 (() => {
-  const sheet = document.querySelector(".daily-sheet");
+  const sheet = document.querySelector('[aria-labelledby="study-title"]');
+  document.querySelector('[aria-controls="study-help"]').addEventListener("click", () => {
+    document.getElementById("study-help").showModal();
+  });
   document.querySelectorAll("button.daily-cell").forEach(cell => {
     cell.addEventListener("click", () => {
       const stamp = cell.querySelector("img");
